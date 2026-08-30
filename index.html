@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Random String & Number Generator</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #090b10;
+    color: #f5f7fa;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.container {
+    width: min(1000px, calc(100% - 30px));
+    margin: 40px auto;
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.header h1 {
+    margin: 0 0 8px;
+    font-size: 32px;
+}
+
+.header p {
+    margin: 0;
+    color: #9298a5;
+    font-size: 14px;
+}
+
+.card {
+    background: #11141b;
+    border: 1px solid #262b35;
+    border-radius: 16px;
+    padding: 22px;
+}
+
+.settings {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.field label {
+    display: block;
+    margin-bottom: 7px;
+    color: #cfd3dc;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    border: 1px solid #303641;
+    background: #191d25;
+    color: #fff;
+    border-radius: 9px;
+    outline: none;
+}
+
+input,
+select {
+    height: 46px;
+    padding: 0 13px;
+    font-size: 14px;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: #7c5cff;
+}
+
+.custom-box {
+    margin-top: 15px;
+}
+
+.custom-box textarea {
+    height: 80px;
+    resize: vertical;
+    padding: 12px;
+    font-family: Consolas, monospace;
+    font-size: 13px;
+}
+
+.custom-note {
+    margin-top: 6px;
+    color: #737a87;
+    font-size: 11px;
+}
+
+.option-box {
+    margin-top: 15px;
+    padding: 14px;
+    background: #191d25;
+    border: 1px solid #303641;
+    border-radius: 10px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.option-title {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.option-desc {
+    margin-top: 4px;
+    color: #858c99;
+    font-size: 11px;
+}
+
+.switch {
+    position: relative;
+    width: 48px;
+    height: 26px;
+    flex-shrink: 0;
+}
+
+.switch input {
+    display: none;
+}
+
+.slider {
+    position: absolute;
+    inset: 0;
+    background: #343945;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.slider:before {
+    content: "";
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    left: 3px;
+    top: 3px;
+    background: white;
+    border-radius: 50%;
+    transition: 0.2s;
+}
+
+.switch input:checked + .slider {
+    background: #7c5cff;
+}
+
+.switch input:checked + .slider:before {
+    transform: translateX(22px);
+}
+
+.buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 17px;
+    flex-wrap: wrap;
+}
+
+button {
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.generate {
+    border: 0;
+    background: #7c5cff;
+    color: #fff;
+}
+
+.copy,
+.clear {
+    background: #252a34;
+    color: #e8eaf0;
+    border: 1px solid #343a46;
+}
+
+button:hover {
+    opacity: .9;
+}
+
+.status {
+    min-height: 20px;
+    margin-top: 12px;
+    color: #9298a5;
+    font-size: 12px;
+}
+
+.result-section {
+    margin-top: 20px;
+}
+
+.result-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.result-header strong {
+    font-size: 14px;
+}
+
+.counter {
+    color: #858c99;
+    font-size: 12px;
+}
+
+#output {
+    min-height: 380px;
+    resize: vertical;
+    padding: 14px;
+
+    background: #080a0f;
+    color: #dfe3eb;
+
+    font-family: Consolas, Monaco, monospace;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.info {
+    margin-top: 8px;
+    color: #707784;
+    font-size: 11px;
+}
+
+@media (max-width: 650px) {
+
+    .container {
+        width: calc(100% - 20px);
+        margin: 20px auto;
+    }
+
+    .card {
+        padding: 15px;
+    }
+
+    .settings {
+        grid-template-columns: 1fr;
+    }
+
+    .header h1 {
+        font-size: 26px;
+    }
+
+    .buttons button {
+        flex: 1;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>Random Generator</h1>
+        <p>Generate random numbers, letters, strings and mixed characters.</p>
+    </div>
+
+
+    <div class="card">
+
+        <div class="settings">
+
+            <!-- CHARACTER TYPE -->
+            <div class="field">
+
+                <label for="characterType">
+                    Character Type
+                </label>
+
+                <select id="characterType">
+
+                    <option value="numbers">
+                        Numbers (0-9)
+                    </option>
+
+                    <option value="uppercase">
+                        Uppercase (A-Z)
+                    </option>
+
+                    <option value="lowercase">
+                        Lowercase (a-z)
+                    </option>
+
+                    <option value="upperNumbers">
+                        Uppercase + Numbers
+                    </option>
+
+                    <option value="lowerNumbers">
+                        Lowercase + Numbers
+                    </option>
+
+                    <option value="letters">
+                        Uppercase + Lowercase
+                    </option>
+
+                    <option value="all">
+                        All Characters
+                    </option>
+
+                    <option value="custom">
+                        Custom Characters
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- LENGTH -->
+            <div class="field">
+
+                <label for="length">
+                    Characters Per Result
+                </label>
+
+                <input
+                    type="number"
+                    id="length"
+                    value="10"
+                    min="1"
+                    max="100"
+                >
+
+            </div>
+
+
+            <!-- LINES -->
+            <div class="field">
+
+                <label for="lines">
+                    Number of Lines
+                </label>
+
+                <input
+                    type="number"
+                    id="lines"
+                    value="100"
+                    min="1"
+                    max="100000"
+                >
+
+            </div>
+
+
+            <!-- PER LINE -->
+            <div class="field">
+
+                <label for="perLine">
+                    Results Per Line
+                </label>
+
+                <input
+                    type="number"
+                    id="perLine"
+                    value="1"
+                    min="1"
+                    max="100"
+                >
+
+            </div>
+
+
+            <!-- SEPARATOR -->
+            <div class="field">
+
+                <label for="separator">
+                    Separator
+                </label>
+
+                <select id="separator">
+
+                    <option value="newline">
+                        New Line
+                    </option>
+
+                    <option value="space">
+                        Space
+                    </option>
+
+                    <option value="comma">
+                        Comma
+                    </option>
+
+                    <option value="tab">
+                        Tab
+                    </option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+
+        <!-- CUSTOM CHARACTERS -->
+
+        <div
+            class="custom-box"
+            id="customBox"
+            style="display:none;"
+        >
+
+            <div class="field">
+
+                <label for="customCharacters">
+                    Custom Characters
+                </label>
+
+                <textarea
+                    id="customCharacters"
+                    placeholder="Example: ABCabc123!@#$"
+                ></textarea>
+
+                <div class="custom-note">
+                    Every character entered here can be used in the generated result.
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- DUPLICATES -->
+
+        <div class="option-box">
+
+            <div>
+
+                <div class="option-title">
+                    Allow Duplicate Results
+                </div>
+
+                <div class="option-desc">
+                    ON = the same complete result can appear again
+                </div>
+
+            </div>
+
+
+            <label class="switch">
+
+                <input
+                    type="checkbox"
+                    id="duplicates"
+                    checked
+                >
+
+                <span class="slider"></span>
+
+            </label>
+
+        </div>
+
+
+        <!-- BUTTONS -->
+
+        <div class="buttons">
+
+            <button
+                class="generate"
+                id="generateBtn"
+            >
+                Generate
+            </button>
+
+            <button
+                class="copy"
+                id="copyBtn"
+            >
+                Copy Results
+            </button>
+
+            <button
+                class="clear"
+                id="clearBtn"
+            >
+                Clear
+            </button>
+
+        </div>
+
+
+        <div
+            class="status"
+            id="status"
+        >
+            Ready.
+        </div>
+
+    </div>
+
+
+    <!-- RESULTS -->
+
+    <div class="result-section">
+
+        <div class="result-header">
+
+            <strong>
+                Generated Results
+            </strong>
+
+            <span
+                class="counter"
+                id="counter"
+            >
+                0 results
+            </span>
+
+        </div>
+
+
+        <textarea
+            id="output"
+            spellcheck="false"
+            placeholder="Your generated results will appear here..."
+        ></textarea>
+
+
+        <div class="info">
+            Everything is generated locally in your browser. Nothing is sent to a server.
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+const characterType =
+    document.getElementById("characterType");
+
+const lengthInput =
+    document.getElementById("length");
+
+const linesInput =
+    document.getElementById("lines");
+
+const perLineInput =
+    document.getElementById("perLine");
+
+const separatorInput =
+    document.getElementById("separator");
+
+const duplicateInput =
+    document.getElementById("duplicates");
+
+const customBox =
+    document.getElementById("customBox");
+
+const customCharacters =
+    document.getElementById("customCharacters");
+
+const output =
+    document.getElementById("output");
+
+const status =
+    document.getElementById("status");
+
+const counter =
+    document.getElementById("counter");
+
+const generateBtn =
+    document.getElementById("generateBtn");
+
+const copyBtn =
+    document.getElementById("copyBtn");
+
+const clearBtn =
+    document.getElementById("clearBtn");
+
+
+
+/*
+---------------------------------------
+SHOW / HIDE CUSTOM CHARACTERS
+---------------------------------------
+*/
+
+characterType.addEventListener(
+    "change",
+    function () {
+
+        if (this.value === "custom") {
+
+            customBox.style.display = "block";
+
+        } else {
+
+            customBox.style.display = "none";
+
+        }
+
+    }
+);
+
+
+
+/*
+---------------------------------------
+GET CHARACTER SET
+---------------------------------------
+*/
+
+function getCharacters() {
+
+    const type = characterType.value;
+
+    const numbers =
+        "0123456789";
+
+    const uppercase =
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+    const lowercase =
+        "abcdefghijklmnopqrstuvwxyz";
+
+
+    switch (type) {
+
+        case "numbers":
+            return numbers;
+
+        case "uppercase":
+            return uppercase;
+
+        case "lowercase":
+            return lowercase;
+
+        case "upperNumbers":
+            return uppercase + numbers;
+
+        case "lowerNumbers":
+            return lowercase + numbers;
+
+        case "letters":
+            return uppercase + lowercase;
+
+        case "all":
+            return uppercase +
+                   lowercase +
+                   numbers;
+
+        case "custom":
+
+            return customCharacters.value;
+
+        default:
+            return numbers;
+    }
+}
+
+
+
+/*
+---------------------------------------
+GENERATE RANDOM RESULT
+---------------------------------------
+*/
+
+function randomString(length, characters) {
+
+    let result = "";
+
+    for (let i = 0; i < length; i++) {
+
+        const randomIndex =
+            Math.floor(
+                Math.random() *
+                characters.length
+            );
+
+        result += characters[randomIndex];
+    }
+
+    return result;
+}
+
+
+
+/*
+---------------------------------------
+GENERATE
+---------------------------------------
+*/
+
+function generateResults() {
+
+    let length =
+        parseInt(lengthInput.value);
+
+    let lines =
+        parseInt(linesInput.value);
+
+    let perLine =
+        parseInt(perLineInput.value);
+
+
+    if (!Number.isFinite(length) || length < 1) {
+
+        length = 1;
+        lengthInput.value = 1;
+
+    }
+
+    if (length > 100) {
+
+        length = 100;
+        lengthInput.value = 100;
+
+    }
+
+
+    if (!Number.isFinite(lines) || lines < 1) {
+
+        lines = 1;
+        linesInput.value = 1;
+
+    }
+
+    if (lines > 100000) {
+
+        lines = 100000;
+        linesInput.value = 100000;
+
+    }
+
+
+    if (!Number.isFinite(perLine) || perLine < 1) {
+
+        perLine = 1;
+        perLineInput.value = 1;
+
+    }
+
+    if (perLine > 100) {
+
+        perLine = 100;
+        perLineInput.value = 100;
+
+    }
+
+
+    const characters =
+        getCharacters();
+
+
+    /*
+    CUSTOM CHARACTER VALIDATION
+    */
+
+    if (!characters.length) {
+
+        status.textContent =
+            "Please enter custom characters.";
+
+        return;
+    }
+
+
+    /*
+    TOTAL RESULTS
+    */
+
+    const total =
+        lines * perLine;
+
+
+    if (total > 1000000) {
+
+        status.textContent =
+            "Maximum output is 1,000,000 results.";
+
+        return;
+    }
+
+
+    /*
+    DUPLICATE CHECK
+    */
+
+    const unique =
+        !duplicateInput.checked;
+
+
+    /*
+    Calculate possible combinations.
+
+    We only calculate this safely
+    for smaller combinations.
+    */
+
+    if (unique && length <= 12) {
+
+        let possible = 1;
+
+        for (let i = 0; i < length; i++) {
+
+            if (possible > total / characters.length) {
+
+                possible = total;
+
+                break;
+            }
+
+            possible *= characters.length;
+        }
+
+
+        if (total > possible) {
+
+            status.textContent =
+                "Not enough unique combinations. Increase the character length or allow duplicates.";
+
+            return;
+        }
+
+    }
+
+
+    const used =
+        new Set();
+
+    const rows =
+        [];
+
+    let generated =
+        0;
+
+
+    while (generated < total) {
+
+        const value =
+            randomString(
+                length,
+                characters
+            );
+
+
+        /*
+        If duplicate OFF,
+        reject repeated result.
+        */
+
+        if (unique) {
+
+            if (used.has(value)) {
+
+                continue;
+            }
+
+            used.add(value);
+
+        }
+
+
+        const row =
+            Math.floor(
+                generated / perLine
+            );
+
+
+        if (!rows[row]) {
+
+            rows[row] = [];
+
+        }
+
+
+        rows[row].push(value);
+
+        generated++;
+
+    }
+
+
+    /*
+    SELECT SEPARATOR
+    */
+
+    let separator =
+        "\n";
+
+
+    if (separatorInput.value === "space") {
+
+        separator = " ";
+
+    }
+
+
+    if (separatorInput.value === "comma") {
+
+        separator = ",";
+
+    }
+
+
+    if (separatorInput.value === "tab") {
+
+        separator = "\t";
+
+    }
+
+
+    /*
+    CREATE FINAL OUTPUT
+    */
+
+    output.value =
+        rows
+            .map(row =>
+                row.join(separator)
+            )
+            .join("\n");
+
+
+    /*
+    UPDATE COUNTER
+    */
+
+    counter.textContent =
+        total.toLocaleString() +
+        " results • " +
+        lines.toLocaleString() +
+        " lines";
+
+
+    status.textContent =
+        "Generated successfully.";
+
+}
+
+
+
+/*
+---------------------------------------
+COPY
+---------------------------------------
+*/
+
+copyBtn.addEventListener(
+    "click",
+    async function () {
+
+        if (!output.value) {
+
+            status.textContent =
+                "Nothing to copy.";
+
+            return;
+
+        }
+
+
+        try {
+
+            await navigator.clipboard.writeText(
+                output.value
+            );
+
+            status.textContent =
+                "Results copied successfully.";
+
+        } catch (error) {
+
+            output.focus();
+
+            output.select();
+
+            status.textContent =
+                "Press Ctrl + C to copy.";
+
+        }
+
+    }
+);
+
+
+
+/*
+---------------------------------------
+CLEAR
+---------------------------------------
+*/
+
+clearBtn.addEventListener(
+    "click",
+    function () {
+
+        output.value = "";
+
+        counter.textContent =
+            "0 results";
+
+        status.textContent =
+            "Results cleared.";
+
+    }
+);
+
+
+
+/*
+---------------------------------------
+GENERATE BUTTON
+---------------------------------------
+*/
+
+generateBtn.addEventListener(
+    "click",
+    generateResults
+);
+
+</script>
+
+</body>
+</html>
